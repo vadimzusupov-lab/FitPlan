@@ -1,0 +1,2175 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>FitPlan – Mein Trainingsplan</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#FF6B00">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FitPlan">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ===========================
+   CSS CUSTOM PROPERTIES
+=========================== */
+:root {
+  --accent: #FF6B00;
+  --accent-glow: rgba(255, 107, 0, 0.25);
+  --accent-dark: #cc5500;
+  --bg: #0f0f0f;
+  --bg2: #181818;
+  --bg3: #222222;
+  --card: #1c1c1c;
+  --card-hover: #252525;
+  --border: #2a2a2a;
+  --text: #f0f0f0;
+  --text-muted: #888;
+  --text-light: #bbb;
+  --success: #22c55e;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --blue: #3b82f6;
+  --green: #10b981;
+  --red: #ef4444;
+  --purple: #8b5cf6;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --shadow-accent: 0 4px 24px rgba(255, 107, 0, 0.15);
+  --radius: 14px;
+  --radius-sm: 8px;
+  --radius-lg: 20px;
+  --transition: all 0.22s cubic-bezier(0.4,0,0.2,1);
+}
+
+[data-theme="light"] {
+  --bg: #f5f5f5;
+  --bg2: #ececec;
+  --bg3: #e0e0e0;
+  --card: #ffffff;
+  --card-hover: #f9f9f9;
+  --border: #ddd;
+  --text: #111;
+  --text-muted: #666;
+  --text-light: #444;
+  --shadow: 0 4px 24px rgba(0,0,0,0.10);
+}
+
+/* ===========================
+   BASE RESET & TYPOGRAPHY
+=========================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; font-size: 16px; }
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  transition: background 0.3s, color 0.3s;
+}
+
+h1, h2, h3, h4 { line-height: 1.25; font-weight: 700; }
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+img {
+  width: 100%;
+  display: block;
+  object-fit: cover;
+  background: var(--bg3);
+}
+
+/* ===========================
+   LAYOUT
+=========================== */
+.container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+section { padding: 60px 0; }
+
+.section-title {
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  font-weight: 800;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.section-title .icon { font-size: 1.6rem; }
+.section-subtitle {
+  color: var(--text-muted);
+  font-size: 1rem;
+  margin-bottom: 36px;
+}
+.divider {
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+  border-radius: 2px;
+  margin: 12px 0 36px;
+  width: 80px;
+}
+
+/* ===========================
+   TOP NAV
+=========================== */
+#topnav {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: rgba(15,15,15,0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+  transition: background 0.3s;
+}
+[data-theme="light"] #topnav {
+  background: rgba(245,245,245,0.93);
+}
+.nav-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 60px;
+  flex-wrap: nowrap;
+}
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 1;
+}
+.nav-links::-webkit-scrollbar { display: none; }
+.nav-links a {
+  white-space: nowrap;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: var(--transition);
+  border: 1px solid transparent;
+}
+.nav-links a:hover, .nav-links a.active {
+  color: var(--accent);
+  background: var(--accent-glow);
+  border-color: var(--accent);
+  text-decoration: none;
+}
+.nav-logo {
+  font-weight: 900;
+  font-size: 1rem;
+  color: var(--accent);
+  white-space: nowrap;
+  letter-spacing: -0.5px;
+  flex-shrink: 0;
+}
+.nav-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+/* ===========================
+   THEME TOGGLE
+=========================== */
+.theme-btn {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--text);
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.1rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: var(--transition);
+  flex-shrink: 0;
+}
+.theme-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* ===========================
+   HEADER / HERO
+=========================== */
+#hero {
+  background: linear-gradient(135deg, var(--bg) 0%, var(--bg2) 50%, #1a0e00 100%);
+  padding: 80px 0 60px;
+  position: relative;
+  overflow: hidden;
+}
+#hero::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -20%;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(255,107,0,0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent-glow);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+.hero-title {
+  font-size: clamp(2.2rem, 6vw, 4rem);
+  font-weight: 900;
+  line-height: 1.08;
+  margin-bottom: 20px;
+  letter-spacing: -1px;
+}
+.hero-title span { color: var(--accent); }
+.hero-subtitle {
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  max-width: 580px;
+  margin-bottom: 36px;
+  line-height: 1.7;
+}
+.hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: var(--transition);
+}
+.stat-chip .stat-icon { color: var(--accent); font-size: 1.1rem; }
+
+/* ===========================
+   OVERVIEW / DASHBOARD
+=========================== */
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-bottom: 40px;
+}
+.overview-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.overview-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 4px;
+  border-radius: 4px 0 0 4px;
+}
+.overview-card.tag-a::before { background: var(--accent); }
+.overview-card.tag-b::before { background: var(--blue); }
+.overview-card.pause::before { background: var(--green); }
+
+.overview-card:hover { background: var(--card-hover); transform: translateY(-2px); box-shadow: var(--shadow); }
+.ov-icon { font-size: 2.2rem; flex-shrink: 0; }
+.ov-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; }
+.ov-title { font-size: 1.05rem; font-weight: 700; margin: 2px 0; }
+.ov-meta { font-size: 0.8rem; color: var(--text-muted); }
+
+/* Weekly table */
+.week-table-wrap { overflow-x: auto; }
+.week-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.88rem;
+}
+.week-table th, .week-table td {
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.week-table th {
+  background: var(--bg2);
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  position: sticky;
+  top: 0;
+}
+.week-table th:first-child { border-radius: var(--radius-sm) 0 0 0; }
+.week-table th:last-child { border-radius: 0 var(--radius-sm) 0 0; }
+.week-table tr:hover td { background: var(--bg2); }
+.week-table td:first-child { font-weight: 600; color: var(--accent); }
+
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  margin: 2px;
+}
+.badge-orange { background: rgba(255,107,0,0.15); color: var(--accent); }
+.badge-blue   { background: rgba(59,130,246,0.15); color: var(--blue); }
+.badge-green  { background: rgba(16,185,129,0.15); color: var(--green); }
+.badge-red    { background: rgba(239,68,68,0.15);  color: var(--red); }
+.badge-purple { background: rgba(139,92,246,0.15); color: var(--purple); }
+.badge-yellow { background: rgba(245,158,11,0.15); color: var(--warning); }
+.badge-gray   { background: var(--bg3); color: var(--text-muted); }
+.badge-machine {
+  background: rgba(255,107,0,0.1);
+  color: var(--accent);
+  border: 1px solid rgba(255,107,0,0.3);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  letter-spacing: 0.3px;
+}
+
+/* ===========================
+   TRAINING DAY SECTION
+=========================== */
+.day-section {
+  background: var(--bg2);
+  border-radius: var(--radius-lg);
+  padding: 40px;
+  margin-bottom: 40px;
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+.day-section::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.day-section.tag-a::before { background: linear-gradient(90deg, var(--accent), #ff9500); }
+.day-section.tag-b::before { background: linear-gradient(90deg, var(--blue), #06b6d4); }
+
+.day-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.day-title { font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 800; letter-spacing: -0.5px; }
+.day-intro {
+  color: var(--text-light);
+  font-size: 0.93rem;
+  max-width: 700px;
+  margin-bottom: 28px;
+  line-height: 1.7;
+  background: var(--bg3);
+  border-left: 3px solid var(--accent);
+  padding: 14px 18px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+.day-section.tag-b .day-intro { border-left-color: var(--blue); }
+
+/* Progress bar */
+.day-progress-wrap { margin-bottom: 28px; }
+.day-progress-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.day-progress-label span:last-child { color: var(--accent); font-weight: 700; }
+.progress-bar {
+  height: 6px;
+  background: var(--bg3);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), #ff9500);
+  transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  width: 0%;
+}
+.day-section.tag-b .progress-fill {
+  background: linear-gradient(90deg, var(--blue), #06b6d4);
+}
+
+/* Reset button */
+.reset-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 7px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.reset-btn:hover { border-color: var(--danger); color: var(--danger); background: rgba(239,68,68,0.08); }
+
+/* ===========================
+   WARMUP / COOLDOWN BLOCKS
+=========================== */
+.block-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 28px;
+}
+.block-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.block-icon-wrap {
+  width: 42px; height: 42px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+.warmup-icon { background: rgba(245,158,11,0.15); }
+.cooldown-icon { background: rgba(59,130,246,0.15); }
+
+.block-title { font-size: 1.05rem; font-weight: 700; }
+.block-subtitle { font-size: 0.8rem; color: var(--text-muted); }
+
+.warmup-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.87rem;
+}
+.warmup-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.warmup-table tr:last-child td { border-bottom: none; }
+.warmup-table td:first-child { font-weight: 600; width: 50%; }
+.warmup-table td:nth-child(2) { color: var(--warning); font-weight: 600; white-space: nowrap; width: 80px; }
+.warmup-table td:last-child { color: var(--text-muted); font-size: 0.8rem; }
+
+/* ===========================
+   EXERCISE CARDS
+=========================== */
+.exercises-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin-bottom: 28px;
+}
+@media (max-width: 700px) {
+  .exercises-grid { grid-template-columns: 1fr; }
+}
+
+.exercise-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: var(--transition);
+  position: relative;
+}
+.exercise-card:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-accent);
+  transform: translateY(-3px);
+}
+.day-section.tag-b .exercise-card:hover {
+  border-color: var(--blue);
+  box-shadow: 0 4px 24px rgba(59,130,246,0.15);
+}
+.exercise-card.checked {
+  opacity: 0.6;
+  border-color: var(--success) !important;
+}
+.exercise-card.checked::after {
+  content: '✓';
+  position: absolute;
+  top: 12px; right: 12px;
+  background: var(--success);
+  color: #fff;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  z-index: 2;
+  line-height: 28px;
+  text-align: center;
+}
+
+/* Card header strip replaces the image area */
+.ex-img-wrap {
+  position: relative;
+  height: 62px;
+  background: linear-gradient(135deg, var(--bg3) 0%, rgba(255,107,0,0.08) 100%);
+  border-bottom: 2px solid rgba(255,107,0,0.2);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 12px;
+  overflow: hidden;
+}
+.ex-img-wrap::after {
+  content: '';
+  position: absolute;
+  right: 0; top: 0; bottom: 0;
+  width: 80px;
+  background: linear-gradient(90deg, transparent, rgba(255,107,0,0.05));
+}
+.day-section.tag-b .ex-img-wrap {
+  background: linear-gradient(135deg, var(--bg3) 0%, rgba(59,130,246,0.08) 100%);
+  border-bottom-color: rgba(59,130,246,0.2);
+}
+.day-section.tag-b .ex-img-wrap::after {
+  background: linear-gradient(90deg, transparent, rgba(59,130,246,0.05));
+}
+.ex-num {
+  position: static;
+  width: 36px; height: 36px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(255,107,0,0.35);
+}
+.day-section.tag-b .ex-num {
+  background: var(--blue);
+  box-shadow: 0 2px 8px rgba(59,130,246,0.35);
+}
+
+.ex-body { padding: 18px; }
+
+.ex-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.ex-title { font-size: 1rem; font-weight: 700; line-height: 1.3; }
+.ex-checkbox {
+  width: 22px; height: 22px;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: var(--transition);
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  margin-top: 1px;
+}
+.ex-checkbox:checked {
+  background: var(--success);
+  border-color: var(--success);
+}
+.ex-checkbox:checked::after {
+  content: '✓';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.ex-checkbox:hover { border-color: var(--success); }
+
+.ex-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+
+.ex-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.stat-box {
+  background: var(--bg2);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  text-align: center;
+}
+.stat-box-label { font-size: 0.65rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
+.stat-box-val { font-size: 0.85rem; font-weight: 700; color: var(--text); }
+
+.ex-tips { margin-bottom: 12px; }
+.ex-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: var(--text-light);
+  padding: 4px 0;
+}
+.ex-tip::before { content: '✅'; font-size: 0.75rem; flex-shrink: 0; margin-top: 1px; }
+
+.ex-warning {
+  background: rgba(239,68,68,0.08);
+  border: 1px solid rgba(239,68,68,0.25);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-size: 0.8rem;
+  color: var(--red);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.ex-warning::before { content: '⚠️'; flex-shrink: 0; }
+
+.ex-alt {
+  background: var(--bg2);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.ex-alt::before { content: '🔄'; flex-shrink: 0; }
+
+/* Toggle more info */
+.ex-toggle-btn {
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: inherit;
+}
+.ex-toggle-btn:hover { border-color: var(--accent); color: var(--accent); }
+.ex-toggle-btn .arrow { transition: transform 0.25s; display: inline-block; }
+.ex-toggle-btn.open .arrow { transform: rotate(180deg); }
+
+.ex-more {
+  display: none;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+  color: var(--text-light);
+  line-height: 1.7;
+}
+.ex-more.visible { display: block; }
+.ex-more p { margin-bottom: 8px; }
+.ex-more strong { color: var(--text); }
+
+/* ===========================
+   CORRECTIVE SECTION
+=========================== */
+.corrective-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+.corr-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: var(--transition);
+}
+.corr-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow-accent); }
+.corr-body { padding: 20px; }
+.corr-title { font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+.corr-desc { font-size: 0.83rem; color: var(--text-muted); margin-bottom: 12px; line-height: 1.6; }
+.corr-freq {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent-glow);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* Prevention table */
+.prev-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.87rem;
+  margin-bottom: 40px;
+}
+.prev-table th, .prev-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+.prev-table th {
+  background: var(--bg2);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+.prev-table td:first-child { font-weight: 700; color: var(--accent); }
+.prev-table .avoid { color: var(--red); }
+.prev-table .instead { color: var(--green); }
+.prev-table tr:last-child td { border-bottom: none; }
+.prev-table .avoid-icon::before { content: '❌ '; }
+.prev-table .inst-icon::before  { content: '✅ '; }
+
+/* ===========================
+   PROGRESSION PLAN
+=========================== */
+.progression-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+  margin-bottom: 36px;
+}
+.prog-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  transition: var(--transition);
+}
+.prog-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.prog-phase {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+.prog-weeks {
+  font-size: 1.6rem;
+  font-weight: 900;
+  color: var(--accent);
+  letter-spacing: -1px;
+  margin-bottom: 8px;
+}
+.prog-title { font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+.prog-desc { font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; }
+.prog-card::before {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 3px;
+}
+.prog-card:nth-child(1)::before { background: var(--warning); }
+.prog-card:nth-child(2)::before { background: var(--accent); }
+.prog-card:nth-child(3)::before { background: var(--red); }
+.prog-card:nth-child(4)::before { background: var(--green); }
+
+.faustregel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 20px 24px;
+  font-size: 0.9rem;
+  color: var(--text-light);
+  line-height: 1.7;
+}
+.faustregel strong { color: var(--text); }
+
+/* Progression weeks visual table */
+.prog-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.83rem;
+  margin-bottom: 28px;
+}
+.prog-table th, .prog-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+.prog-table th {
+  background: var(--bg2);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  font-weight: 700;
+}
+.prog-table td:first-child { text-align: left; font-weight: 700; color: var(--accent); }
+.prog-table tr:hover td { background: var(--bg2); }
+.prog-table tr:last-child td { border-bottom: none; }
+.prog-dot {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.dot-tech { background: rgba(245,158,11,0.15); color: var(--warning); }
+.dot-build { background: rgba(255,107,0,0.15); color: var(--accent); }
+.dot-load { background: rgba(239,68,68,0.15); color: var(--red); }
+.dot-solid { background: rgba(16,185,129,0.15); color: var(--green); }
+
+/* ===========================
+   DEFICIT SECTION
+=========================== */
+.deficit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+.deficit-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  transition: var(--transition);
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.deficit-card:hover { border-color: var(--accent); box-shadow: var(--shadow-accent); }
+.deficit-icon {
+  font-size: 2rem;
+  flex-shrink: 0;
+  width: 52px; height: 52px;
+  background: var(--bg2);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+}
+.deficit-label { font-size: 0.7rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; }
+.deficit-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 6px; }
+.deficit-desc { font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; }
+
+/* ===========================
+   FOOTER
+=========================== */
+#footer {
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.83rem;
+}
+#footer .footer-logo { font-size: 1.4rem; font-weight: 900; color: var(--accent); margin-bottom: 12px; }
+#footer p { max-width: 560px; margin: 0 auto 8px; line-height: 1.6; }
+#footer .disclaimer {
+  background: rgba(239,68,68,0.07);
+  border: 1px solid rgba(239,68,68,0.2);
+  border-radius: var(--radius-sm);
+  padding: 12px 20px;
+  max-width: 560px;
+  margin: 16px auto 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* ===========================
+   SCROLL TO TOP
+=========================== */
+#scrolltop {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 44px; height: 44px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.2rem;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 16px rgba(255,107,0,0.4);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: var(--transition);
+  z-index: 999;
+}
+#scrolltop.visible { opacity: 1; transform: translateY(0); }
+#scrolltop:hover { background: var(--accent-dark); }
+
+/* ===========================
+   PRINT STYLES
+=========================== */
+@media print {
+  #topnav, #scrolltop, .theme-btn, .reset-btn, .ex-toggle-btn, .nav-actions { display: none !important; }
+  body { background: #fff !important; color: #000 !important; font-size: 11pt; }
+  .day-section, .block-card, .exercise-card, .corr-card, .prog-card { break-inside: avoid; }
+  .exercises-grid { grid-template-columns: 1fr 1fr; }
+  .ex-img-wrap { height: 44px; border: none; background: var(--bg2); }
+  a { color: #000; }
+  section { padding: 20px 0; }
+  :root {
+    --text: #000;
+    --text-muted: #555;
+    --card: #fff;
+    --bg: #fff;
+    --bg2: #f5f5f5;
+    --bg3: #eee;
+    --border: #ccc;
+    --accent: #cc4400;
+  }
+}
+
+/* ===========================
+   RESPONSIVE EXTRAS
+=========================== */
+@media (max-width: 768px) {
+  section { padding: 40px 0; }
+  .day-section { padding: 24px 18px; }
+  .day-header { flex-direction: column; }
+  #hero { padding: 50px 0 36px; }
+  .prev-table { font-size: 0.78rem; }
+  .prev-table th, .prev-table td { padding: 9px 10px; }
+  .week-table th, .week-table td { padding: 9px 10px; font-size: 0.8rem; }
+  .prog-table th, .prog-table td { padding: 8px 8px; font-size: 0.76rem; }
+  .faustregel { padding: 16px 18px; font-size: 0.85rem; }
+}
+@media (max-width: 480px) {
+  .nav-links a { padding: 5px 10px; font-size: 0.76rem; }
+  .hero-stats { gap: 8px; }
+  .ex-checkbox { width: 28px; height: 28px; }
+  .stat-box-val { font-size: 0.78rem; }
+  .ex-body { padding: 14px; }
+  .block-card { padding: 18px; }
+  .corr-body { padding: 16px; }
+}
+@media (max-width: 400px) {
+  section { padding: 30px 0; }
+  .overview-grid { grid-template-columns: 1fr; }
+  .corrective-grid { grid-template-columns: 1fr; }
+  .deficit-grid { grid-template-columns: 1fr; }
+  .progression-grid { grid-template-columns: 1fr 1fr; }
+  .hero-title { font-size: 2rem; }
+}
+
+/* Animations */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-up { animation: fadeUp 0.5s ease both; }
+.delay-1 { animation-delay: 0.1s; }
+.delay-2 { animation-delay: 0.2s; }
+.delay-3 { animation-delay: 0.3s; }
+</style>
+</head>
+<body>
+
+<!-- ========================
+     TOP NAVIGATION
+========================= -->
+<nav id="topnav">
+  <div class="nav-inner">
+    <span class="nav-logo">💪 FitPlan</span>
+    <div class="nav-links">
+      <a href="#overview">Übersicht</a>
+      <a href="#tag-a">Tag A</a>
+      <a href="#tag-b">Tag B</a>
+      <a href="#korrektiv">Korrektiv</a>
+      <a href="#progression">Progression</a>
+      <a href="#defizite">Defizite</a>
+    </div>
+    <div class="nav-actions">
+      <button class="theme-btn" id="themeToggle" title="Dark/Light Mode" aria-label="Theme umschalten">🌙</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ========================
+     HERO / HEADER
+========================= -->
+<section id="hero">
+  <div class="container">
+    <div class="hero-badge animate-up">⚡ Personalisierter Plan</div>
+    <h1 class="hero-title animate-up delay-1">Mein <span>Trainingsplan</span></h1>
+    <p class="hero-subtitle animate-up delay-2">
+      Individuell abgestimmt auf Hüftarthrose, Bandscheibe (LWS) und rechte Schulter –
+      2&times; pro Woche Ganzkörper-Training mit gezielter Korrektur von Dysbalancen.
+    </p>
+    <div class="hero-stats animate-up delay-3">
+      <div class="stat-chip"><span class="stat-icon">🎯</span> Kraft &amp; Haltung</div>
+      <div class="stat-chip"><span class="stat-icon">📅</span> 2× pro Woche</div>
+      <div class="stat-chip"><span class="stat-icon">📈</span> Einsteiger / Aufbau</div>
+      <div class="stat-chip"><span class="stat-icon">⏱️</span> 50–65 Min./Einheit</div>
+      <div class="stat-chip"><span class="stat-icon">🛡️</span> Gelenkschonend</div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================
+     ÜBERSICHT / DASHBOARD
+========================= -->
+<section id="overview">
+  <div class="container">
+    <div class="section-title"><span class="icon">📊</span> Wochenübersicht</div>
+    <div class="divider"></div>
+
+    <div class="overview-grid">
+      <div class="overview-card tag-a">
+        <div class="ov-icon">🏋️</div>
+        <div>
+          <div class="ov-label">Mittwoch</div>
+          <div class="ov-title">Tag A – Rumpf &amp; Zugmuskeln</div>
+          <div class="ov-meta">6 Übungen · ~55 Min · Rücken, Rumpf, Brust</div>
+        </div>
+      </div>
+      <div class="overview-card pause">
+        <div class="ov-icon">🛌</div>
+        <div>
+          <div class="ov-label">Donnerstag</div>
+          <div class="ov-title">Pause – Aktive Erholung</div>
+          <div class="ov-meta">Spazieren, Mobilisation, leichtes Dehnen</div>
+        </div>
+      </div>
+      <div class="overview-card tag-b">
+        <div class="ov-icon">💪</div>
+        <div>
+          <div class="ov-label">Freitag</div>
+          <div class="ov-title">Tag B – Schulter &amp; Hüft-Mobilität</div>
+          <div class="ov-meta">6 Übungen · ~55 Min · Schulter, Lats, Hüfte</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="week-table-wrap">
+      <table class="week-table">
+        <thead>
+          <tr>
+            <th>Tag</th>
+            <th>Einheit</th>
+            <th>Fokus</th>
+            <th>Muskelgruppen</th>
+            <th>Dauer</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Mi</td>
+            <td>Tag A</td>
+            <td>Rumpf + Ziehen + Drücken</td>
+            <td>
+              <span class="badge badge-orange">Rücken</span>
+              <span class="badge badge-green">Rumpf</span>
+              <span class="badge badge-blue">Brust</span>
+            </td>
+            <td>~55 Min</td>
+          </tr>
+          <tr>
+            <td>Do</td>
+            <td>Pause</td>
+            <td>Regeneration</td>
+            <td><span class="badge badge-gray">Aktive Erholung</span></td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>Fr</td>
+            <td>Tag B</td>
+            <td>Schulter + Lat + Hüfte</td>
+            <td>
+              <span class="badge badge-purple">Schulter</span>
+              <span class="badge badge-orange">Latissimus</span>
+              <span class="badge badge-red">Hüfte/Beine</span>
+            </td>
+            <td>~55 Min</td>
+          </tr>
+          <tr>
+            <td>Sa–Di</td>
+            <td>Frei</td>
+            <td>Vollständige Erholung</td>
+            <td><span class="badge badge-gray">Tennis ok</span></td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ========================
+     TAG A
+========================= -->
+<section id="tag-a">
+  <div class="container">
+    <div class="section-title"><span class="icon">🟠</span> Tag A – Rumpfstabilität &amp; Zugmuskeln</div>
+    <div class="divider"></div>
+
+    <div class="day-section tag-a">
+      <div class="day-header">
+        <div>
+          <div class="day-title">Tag A <span style="color:var(--accent)">·</span> Rücken &amp; Rumpf &amp; Brust</div>
+          <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px">Mittwoch · Gerät #21, #14, #13, #15, #17</div>
+        </div>
+        <button class="reset-btn" onclick="resetDay('a')">↺ Tag zurücksetzen</button>
+      </div>
+
+      <div class="day-progress-wrap">
+        <div class="day-progress-label">
+          <span>Fortschritt</span>
+          <span id="progress-a-label">0 / 6 erledigt</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-a-bar"></div></div>
+      </div>
+
+      <div class="day-intro">
+        <strong>Warum dieser Aufbau?</strong> Wir starten mit dem Rumpf (Pallof Press), damit die Basis stabil ist, bevor wir schwere Zugbewegungen einleiten. Rudern und Latzug überwiegen die Brustübung 2:1 – das korrigiert die typische tennisbedingte Vorwärtshaltung und schont die rechte Schulter. Rückenstrecker isometrisch hält die LWS ohne gebeugte Last.
+      </div>
+
+      <!-- AUFWÄRMEN A -->
+      <div class="block-card">
+        <div class="block-card-header">
+          <div class="block-icon-wrap warmup-icon">🔥</div>
+          <div>
+            <div class="block-title">Aufwärmen – ca. 6–8 Minuten</div>
+            <div class="block-subtitle">Hüfte, BWS &amp; Schulter aktivieren – kein Cardio nötig</div>
+          </div>
+        </div>
+        <table class="warmup-table">
+          <tr>
+            <td>Hüftkreisen / Beinpendel</td>
+            <td>1–2 Min</td>
+            <td>Hüfte schmieren – besonders wichtig bei Arthrose</td>
+          </tr>
+          <tr>
+            <td>BWS-Mobilisation (Öffnen im Sitzen)</td>
+            <td>1–2 Min</td>
+            <td>Mehr Beweglichkeit oben → entlastet Schulter &amp; LWS</td>
+          </tr>
+          <tr>
+            <td>Schulterkreisen + leichter Bandzug Außenrotation</td>
+            <td>1–2 Min</td>
+            <td>Rechte Schulter vorbereiten, Gelenk ölen</td>
+          </tr>
+          <tr>
+            <td>Bird-Dog 1 Satz leicht (als Aktivierung)</td>
+            <td>1–2 Min</td>
+            <td>Rumpf aktivieren vor dem Training</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- EXERCISES TAG A -->
+      <div class="exercises-grid">
+
+        <!-- Übung 1 -->
+        <div class="exercise-card" id="ex-a-1">
+          <div class="ex-img-wrap">
+            <span class="ex-num">1</span>
+          </div>
+          <div class="ex-body">
+            <div class="ex-top">
+              <div class="ex-title">Pallof Press (Anti-Rotation)</div>
+              <input type="checkbox" class="ex-checkbox" data-day="a" data-ex="1">
+            </div>
+            <div class="ex-badges">
+              <span class="badge badge-green">Rumpf</span>
+              <span class="badge badge-orange">Anti-Rotation</span>
+              <span class="badge badge-machine">🏋️ Kabelzug #21/#2</span>
+            </div>
+            <div class="ex-stats">
+              <div class="stat-box"><div class="stat-box-label">Sätze</div><div class="stat-box-val">2</div></div>
+              <div class="stat-box"><div class="stat-box-label">Wdh.</div><div class="stat-box-val">10–12/Seite</div></div>
+              <div class="stat-box"><div class="stat-box-label">Pause</div><div class="stat-box-val">45 s</div></div>
+              <div class="stat-box"><div class="stat-box-label">Tempo</div><div class="stat-box-val">langsam halten</div></div>
+            </div>
+            <div class="ex-tips">
+              <div class="ex-tip">Kabel auf Brusthöhe, seitlich stehen – Rumpf gegen das Verdrehen halten</div>
+              <div class="ex-tip">Arme langsam nach vorne strecken, Position 2–3 Sek. halten</div>
+              <div class="ex-tip">Kein Schwung, keine Rotation der Hüfte – nur Halten</div>
+            </div>
+            <div class="ex-alt"><strong>Ersatz:</strong> Stehende Seitenbewegung mit Theraband oder schweres Buch seitlich halten</div>
+            <button class="ex-toggle-btn" onclick="toggleMore(this)">Mehr Info <span class="arrow">▾</span></button>
+            <div class="ex-more">
+              <p><strong>Warum Pallof Press?</strong> Diese Übung trainiert Anti-Rotation – der Körper lernt, Verdreh-Kräfte zu widerstehen statt sie aktiv zu erzeugen. Das ist das Gegenteil von Sit-ups und <em>deutlich</em> bandscheibenfreundlicher.</p>
+              <p><strong>Progression:</strong> Erst kurze Haltezeit (1 Sek.), dann auf 3–4 Sek. steigern. Gewicht erst erhöhen wenn 12 Wdh. sauber möglich.</p>
+              <p><strong>Fehler:</strong> Hüftrotation → Kabel zu schwer. Hohlkreuz → Bauch leicht anspannen.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Übung 2 -->
+        <div class="exercise-card" id="ex-a-2">
+          <div class="ex-img-wrap">
+            <span class="ex-num">2</span>
+          </div>
+          <div class="ex-body">
+            <div class="ex-top">
+              <div class="ex-title">Rudern sitzend</div>
+              <input type="checkbox" class="ex-checkbox" data-day="a" data-ex="2">
+            </div>
+            <div class="ex-badges">
+              <span class="badge badge-orange">Rücken</span>
+              <span class="badge badge-purple">Bizeps</span>
+              <span class="badge badge-machine">🏋️ Gerät #14</span>
+            </div>
+            <div class="ex-stats">
+              <div class="stat-box"><div class="stat-box-label">Sätze</div><div class="stat-box-val">3</div></div>
+              <div class="stat-box"><div class="stat-box-label">Wdh.</div><div class="stat-box-val">12–15</div></div>
+              <div class="stat-box"><div class="stat-box-label">Pause</div><div class="stat-box-val">75 s</div></div>
+              <div class="stat-box"><div class="stat-box-label">Tempo</div><div class="stat-box-val">2-1-3</div></div>
+            </div>
+            <div class="ex-tips">
+              <div class="ex-tip">Brust raus, Schulterblätter am Ende zusammendrücken und 1 Sek. halten</div>
+              <div class="ex-tip">Kein Schwung mit dem Oberkörper – nur die Arme und Schulterblätter</div>
+              <div class="ex-tip">3 Sek. langsam zurück (exzentrisch) – baut mehr Kraft auf</div>
+            </div>
+            <div class="ex-alt"><strong>Ersatz:</strong> Kabelrudern sitzend am Kabelzug mit engem Griff</div>
+            <button class="ex-toggle-btn" onclick="toggleMore(this)">Mehr Info <span class="arrow">▾</span></button>
+            <div class="ex-more">
+              <p><strong>Schlüsselübung für die Haltung.</strong> Rudern trainiert den gesamten mittleren Rücken (Rhomboiden, mittlerer Trapez) – genau die Muskeln, die durch Tennis und sitzende Tätigkeit geschwächt werden und Rundrücken verursachen.</p>
+              <p><strong>Tempo 2-1-3:</strong> 2 Sek. ziehen → 1 Sek. halten → 3 Sek. zurücklassen. Das exzentrische Nachlassen (3 Sek.) ist oft der wichtigste Teil – hier entsteht der größte Trainingsreiz.</p>
+              <p><strong>Sicherheitshinweis LWS:</strong> Sitzt du gerade und nicht hohlkreuzartig? Dann ist diese Übung vollständig bandscheibenfreundlich.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Übung 3 -->
+        <div class="exercise-card" id="ex-a-3">
+          <div class="ex-img-wrap">
+            <span class="ex-num">3</span>
+          </div>
+          <div class="ex-body">
+            <div class="ex-top">
+              <div class="ex-title">Latzug / Unterstützter Klimmzug</div>
+              <input type="checkbox" class="ex-checkbox" data-day="a" data-ex="3">
+            </div>
+            <div class="ex-badges">
+              <span class="badge badge-orange">Latissimus</span>
+              <span class="badge badge-purple">Bizeps</span>
+              <span class="badge badge-machine">🏋️ Gerät #13</span>
+            </div>
+            <div class="ex-stats">
+              <div class="stat-box"><div class="stat-box-label">Sätze</div><div class="stat-box-val">3</div></div>
+              <div class="stat-box"><div class="stat-box-label">Wdh.</div><div class="stat-box-val">10–12</div></div>
+              <div class="stat-box"><div class="stat-box-label">Pause</div><div class="stat-box-val">75 s</div></div>
+              <div class="stat-box"><div class="stat-box-label">Tempo</div><div class="stat-box-val">2-1-3</div></div>
+            </div>
+            <div class="ex-tips">
+              <div class="ex-tip">Schultern aktiv nach unten ziehen (nicht hochziehen) – Lat aktivieren</div>
+              <div class="ex-tip">Kein Hohlkreuz – Bauch leicht angespannt, gerade sitzen</div>
+              <div class="ex-tip">Stange zum Kinn/obere Brust ziehen, 1 Sek. halten</div>
+            </div>
+            <div class="ex-warning">Schultern nicht in den Ohren hängen lassen – aktiv nach unten halten</div>
+            <div class="ex-alt"><strong>Ersatz:</strong> Kabelzug mit geradem Arm (Straight Arm Pulldown) bei Schulter-Problemen</div>
+            <button class="ex-toggle-btn" onclick="toggleMore(this)">Mehr Info <span class="arrow">▾</span></button>
+            <div class="ex-more">
+              <p><strong>Latzug vs. Klimmzug:</strong> Beide trainieren denselben Muskel (Latissimus dorsi). Beim unterstützten Klimmzug hilft eine Gewichtsplatte dein eigenes Körpergewicht zu reduzieren – ideal für den Einstieg.</p>
+              <p><strong>Breiter Griff:</strong> Betont mehr den Latissimus und gibt dem Rücken die klassische V-Form. Enger Griff = mehr Bizeps beteiligt.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Übung 4 -->
+        <div class="exercise-card" id="ex-a-4">
+          <div class="ex-img-wrap">
+            <span class="ex-num">4</span>
+          </div>
+          <div class="ex-body">
+            <div class="ex-top">
+              <div class="ex-title">Brustpresse (Teilbereich)</div>
+              <input type="checkbox" class="ex-checkbox" data-day="a" data-ex="4">
+            </div>
+            <div class="ex-badges">
+              <span class="badge badge-blue">Brust</span>
+              <span class="badge badge-purple">Trizeps</span>
+              <span class="badge badge-machine">🏋️ Gerät #15</span>
+            </div>
+            <div class="ex-stats">
+              <div class="stat-box"><div class="stat-box-label">Sätze</div><div class="stat-box-val">2</div></div>
+              <div class="stat-box"><div class="stat-box-label">Wdh.</div><div class="stat-box-val">12–15</div></div>
+              <div class="stat-box"><div class="stat-box-label">Pause</div><div class="stat-box-val">75 s</div></div>
+              <div class="stat-box"><div class="stat-box-label">Tempo</div><div class="stat-box-val">3-1-2</div></div>
+            </div>
+            <div class="ex-tips">
+              <div class="ex-tip">Ellbogen NICHT hinter die Körperlinie führen – Schulter schonen</div>
+              <div class="ex-tip">Nur den schmerzfreien Teilbereich nutzen – keine volle Streckung erzwingen</div>
+              <div class="ex-tip">3 Sek. kontrolliert nachgeben – nicht fallen lassen</div>
+            </div>
+            <div class="ex-warning">Rechte Schulter: Ellbogen immer vor dem Körper halten – kein Überstrecken nach hinten</div>
+            <div class="ex-alt"><strong>Ersatz:</strong> Kabeldrücken in der Mitte (beide Kabel auf Brusthöhe) – gelenk­schonender Teilbereich möglich</div>
+            <button class="ex-toggle-btn" onclick="toggleMore(this)">Mehr Info <span class="arrow">▾</span></button>
+            <div class="ex-more">
+              <p><strong>Warum nur 2 Sätze?</strong> Drücken kommt im Plan bewusst weniger vor als Ziehen (2:1 Verhältnis). Zu viel Brusttraining verstärkt die Vorwärtshaltung und belastet die Schulter.</p>
+              <p><strong>Teilbereich:</strong> Die Schulter ist im letzten Drittel der Bewegung (Ellbogen hinter Schulter) am gefährdesten. Im Teilbereich drücken ist sicherer und für den Muskelaufbau fast genauso effektiv.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Übung 5 -->
+        <div class="exercise-card" id="ex-a-5">
+          <div class="ex-img-wrap">
+            <span class="ex-num">5</span>
+          </div>
+          <div class="ex-body">
+            <div class="ex-top">
+              <div class="ex-title">Rückenstrecker (leicht / isometrisch)</div>
+              <input type="checkbox" class="ex-checkbox" data-day="a" data-ex="5">
+            </div>
+            <div class="ex-badges">
+              <span class="badge badge-orange">Unterer Rücken</span>
+              <span class="badge badge-green">Gesäß</span>
+              <span class="badge badge-machine">🏋️ Gerät #17</span>
+            </div>
+            <div class="ex-stats">
+              <div class="stat-box"><div class="stat-box-label">Sätze</div><div class="stat-box-val">2</div></div>
+              <div class="stat-box"><div class="stat-box-label">Wdh.</div><div class="stat-box-val">12</div></div>
+              <div class="stat-box"><div class="stat-box-label">Pause</div><div class="stat-box-val">60 s</div></div>
+              <div class="stat-box"><div class="stat-box-label">Tempo</div><div class="stat-box-val">langsam</div></div>
+            </div>
+            <div class="ex-tips">
+              <div class="ex-tip">Nur leichtes Gewicht – neutrale Wirbelsäule halten, nicht überstrecken</div>
+              <div class="ex-tip">Oben 2 Sek. halten (isometrisch) – dann langsam runter</div>
+              <div class="ex-tip">Kein ruckartiges Hochschwingen – gleichmäßige Bewegung</div>
+            </div>
+            <div class="ex-warning">Bei Bandscheibe: KEINE schwere Last, KEIN Rucken, KEINE forcierte Überstreckung. Leicht und langsam.</div>
+            <div class="ex-alt"><strong>Ersatz:</strong> Supermann auf Matte – auf dem Bauch liegend Arme/Beine leicht anheben und halten</div>
+            <button class="ex-toggle-btn" onclick="toggleMore(this)">Mehr Info <span class="arrow">▾</span></button>
+            <div class="ex-more">
+              <p><strong>Ziel:</strong> Den Erector spinae (langen Rückenstrecker) isometrisch zu kräftigen, ohne die Bandscheibe zu komprimieren. Die Maschine führt die Bewegung – das ist sicherer als Kreuzheben für dich.</p>
+              <p><strong>Isometrisch:</strong> Das Halten oben (2 Sek.) ist der wichtigste Teil. Dein Rücken lernt, unter Last stabil zu bleiben – genau das, was er beim Heben, Sitzen und Sport braucht.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Übung 6 -->
+        <div class="exercise-card" id="ex-a-6">
+          <div class="ex-img-wrap">
+            <span class="ex-num">6</span>
+          </div>
+          <div class="ex-body">
+            <div class="ex-top">
+              <div class="ex-title">Glute Bridge / Hüftstreckung</div>
+              <input type="checkbox" class="ex-checkbox" data-day="a" data-ex="6">
+            </div>
+            <div class="ex-badges">
+              <span class="badge badge-red">Gesäß</span>
+              <span class="badge badge-orange">Hüftstabilität</span>
+              <span class="badge badge-machine">🏋️ Matte / frei</span>
+            </div>
+            <div class="ex-stats">
+              <div class="stat-box"><div class="stat-box-label">Sätze</div><div class="stat-box-val">2</div></div>
+              <div class="stat-box"><div class="stat-box-label">Wdh.</div><div class="stat-box-val">12–15</div></div>
+              <div class="stat-box"><div class="stat-box-label">Pause</div><div class="stat-box-val">60 s</div></div>
+              <div class="stat-box"><div class="stat-box-label">Tempo</div><div class="stat-box-val">2-2-2</div></div>
+            </div>
+            <div class="ex-tips">
+              <div class="ex-tip">Auf dem Rücken, Füße hüftbreit, Fersen nahe am Gesäß</div>
+              <div class="ex-tip">Hüfte nach oben drücken bis Oberkörper-Oberschenkel-Linie gerade</div>
+              <div class="ex-tip">Oben 2 Sek. halten – Gesäß fest zusammenkneifen</div>
+            </div>
+            <div class="ex-alt"><strong>Steigerung:</strong> Einbeinige Glute Bridge oder mit Gewichtsplatte auf dem Bauch</div>
+            <button class="ex-toggle-btn" onclick="toggleMore(this)">Mehr Info <span class="arrow">▾</span></button>
+            <div class="ex-more">
+              <p><strong>Warum Glute Bridge statt Beinpresse?</strong> Hüftstreckung ohne tiefe Kniebeugung – ideal bei Hüftarthrose und Knieproblemen. Das Gesäß (Gluteus maximus) ist der stärkste Muskel des Körpers und entlastet, wenn stark, die Hüfte erheblich.</p>
+              <p><strong>Arthrose-freundlich:</strong> Die Bewegung geht in Extension (Strecken), nicht in Flexion (Beugen). Arthrose verträgt Streckung deutlich besser als tiefes Beugen.</p>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end exercises-grid -->
+
+      <!-- COOLDOWN A -->
+      <div class="block-card">
+        <div class="block-card-header">
+          <div class="block-icon-wrap cooldown-icon">❄️</div>
+          <div>
+            <div class="block-title">Cooldown – ca. 5 Minuten</div>
+            <div class="block-subtitle">Sanftes Dehnen – kein Federn, kein Schmerz</div>
+          </div>
+        </div>
+        <table class="warmup-table">
+          <tr>
+            <td>Hüftbeuger-Dehnung (Ausfallschritt)</td>
+            <td>20–30 s</td>
+            <td>Hüftflexoren entspannen nach dem Sitzen/Training</td>
+          </tr>
+          <tr>
+            <td>Brust-Dehnung (Tür oder Wand)</td>
+            <td>20–30 s</td>
+            <td>Pektoral entspannen – Gegenbewegung zu Tennis</td>
+          </tr>
+          <tr>
+            <td>Latissimus-Dehnung (Arm oben, seitlich lehnen)</td>
+            <td>20–30 s</td>
+            <td>Rückenbreite entspannen nach Latzug/Rudern</td>
+          </tr>
+          <tr>
+            <td>Katzenbuckel / Hundestreckung (vorsichtig)</td>
+            <td>30 s</td>
+            <td>LWS sanft mobilisieren – keine starken Rumpfbeugen</td>
+          </tr>
+        </table>
+      </div>
+
+    </div><!-- end day-section tag-a -->
+  </div>
+</section>
+
+<!-- ========================
+     TAG B
+========================= -->
+<section id="tag-b" style="padding-top:20px">
+  <div class="container">
+    <div class="section-title"><span class="icon">🔵</span> Tag B – Schulter &amp; Hüft-Mobilität</div>
+    <div class="divider"></div>
+
+    <div class="day-section tag-b">
+      <div class="day-header">
+        <div>
+          <div class="day-title">Tag B <span style="color:var(--blue)">·</span> Schulter &amp; Lat &amp; Hüfte</div>
+          <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px">Freitag · Gerät #13, #14/#18, #19, #16, #20</div>
+        </div>
+        <button class="reset-btn" onclick="resetDay('b')">↺ Tag zurücksetzen</button>
+      </div>
+
+      <div class="day-progress-wrap">
+        <div class="day-progress-label">
+          <span>Fortschritt</span>
+          <span id="progress-b-label">0 / 6 erledigt</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-b-bar"></div></div>
+      </div>
+
+      <div class="day-intro">
+        <strong>Warum dieser Aufbau?</strong> Tag B startet mit Rumpf-Grundstabilität (Bird-Dog/Dead-Bug) als sicherem Einstieg. Wir trainieren Schulter und Latissimus von einem anderen Winkel als Tag A – sorgt für ausgewogene Entwicklung. Hüft- und Beinarbeit im kontrollierten Teilbereich hält die Hüfte mobil, ohne sie zu überlasten.
+      </div>
+
+      <!-- AUFWÄRMEN B -->
+      <div class="block-card">
+        <div class="block-card-header">
+          <div class="block-icon-wrap warmup-icon">🔥</div>
+          <div>
+            <div class="block-title">Aufwärmen – ca. 6–8 Minuten</div>
+            <div class="block-subtitle">Gleiche Routine wie Tag A – konsistenz hilft</div>
+          </div>
+        </div>
+        <table class="warmup-table">
+          <tr>
+            <td>Hüftkreisen / Beinpendel kontrolliert</td>
+            <td>1–2 Min</td>
+            <td>Hüfte „ölen" – besonders vor Hüft-/Beinarbeit heute</td>
+          </tr>
+          <tr>
+            <td>BWS-Mobilisation (Öffnen im Sitzen/Stand)</td>
+            <td>1–2 Min</td>
+            <td>Schulter-Mobilität erhöhen, Rundrücken entgegenwirken</td>
+          </tr>
+          <tr>
+            <td>Schulterkreisen + Außenrotation leicht</td>
+            <td>1–2 Min</td>
+            <td>Rechte Schulter vorsichtig vorbereiten</td>
+          </tr>
+          <tr>
+            <td>Dead-Bug 1 Satz leicht</td>
+            <td>1–2 Min</td>
+            <td>Rumpf aktivieren – segue zur ersten Übung</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- EXERCISES TAG B -->
+      <div class="exercises-grid">
+
+        <!-- B1 -->
+        <div class="exercise-card" id="ex-b-1">
+          <div class="ex-img-wrap">
+            <span class="ex-num">1</span>
+          </div>
+          <div class="ex-body">
+            <div class="ex-top">
+              <div class="ex-title">Bird-Dog / Dead-Bug</div>
+              <input type="checkbox" class="ex-checkbox" data-day="b" data-ex="1">
+            </div>
+            <div class="ex-badges">
+              <span class="badge badge-green">Rumpf</span>
+              <span class="badge badge-orange">Koordination</span>
+              <span class="badge badge-machine">🏋️ Matte / frei</span>
+            </div>
+            <div class="ex-stats">
+              <div class="stat-box"><div class="stat-box-label">Sätze</div><div class="stat-box-val">2</div></div>
+              <div class="stat-box"><div class="stat-box-label">Wdh.</div><div class="stat-box-val">8–10/Seite</div></div>
+              <div class="stat-box"><div class="stat-box-label">Pause</div><div class="stat-box-val">45 s</div></div>
+              <div class="stat-box"><div class="stat-box-label">Tempo</div><div class="stat-box-val">langsam</div></div>
+            </div>
+            <div class="ex-tips">
+              <div class="ex-tip">Bird-Dog: Im Vierfüßlerstand gleichzeitig Arm und gegenüberliegendes Bein strecken</div>
+              <div class="ex-tip">Dead-Bug: Auf dem Rücken, gegenüberliegende Arm/Bein langsam absenken</div>
+              <div class="ex-tip">Immer: Lendenwirbel bleibt flach auf dem Boden / neutral im Stand</div>
+            </div>
+            <div class="ex-alt"><strong>Variante:</strong> Nur Bird-Dog oder nur Dead-Bug – je nach Präferenz und Komfort</div>
+            <button class="ex-toggle-btn" onclick="toggleMore(this)">Mehr Info <span class="arrow">▾</span></button>
+            <div class="ex-more">
+              <p><strong>Goldstandard bei LWS-Problemen.</strong> Diese Übung wird von Stuart McGill (führender Rücken-Forscher) als eine der sichersten und effektivsten Rumpfübungen bei Bandscheibenproblemen empfohlen.</p>
+              <p><strong>Warum so effektiv?</strong> Der Körper lernt, Rumpf und Extremitäten zu koordinieren ohne die Wirbelsäule zu belasten – genau der Transfer, den du im Sport (Tennis) brauchst.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- B2 -->
+        <div class="exercise-card" id="ex-b-2">
+          <div class="ex-img-wrap">
+            <span class="ex-num">2</span>
+          </div>
+          <div class="ex-body">
+            <div class="ex-top">
+              <div class="ex-title">Unterstützter Klimmzug / Latzug</div>
+              <input type="checkbox" class="ex-checkbox" data-day="b" data-ex="2">
+            </div>
+            <div class="ex-badges">
+              <span class="badge badge-orange">Latissimus</span>
+              <span class="badge badge-purple">Bizeps</span>
+              <span class="badge badge-machine">🏋️ Gerät #13</span>
+            </div>
+            <div class="ex-stats">
+              <div class="stat-box"><div class="stat-box-label">Sätze</div><div class="stat-box-val">3</div></div>
+              <div class="stat-box"><div class="stat-box-label">Wdh.</div><div class="stat-box-val">10–12</div></div>
+              <div class="stat-box"><div class="stat-box-label">Pause</div><div class="stat-box-val">75 s</div></div>
+              <div class="stat-box"><div class="stat-box-label">Tempo</div><div class="stat-box-val">2-1-3</div></div>
+            </div>
+            <div class="ex-tips">
+              <div class="ex-tip">Aufrechte Haltung, breiter Rücken – Schulterblätter nach unten und zusammen</div>
+              <div class="ex-tip">Griff heute anders als Tag A wählen (z.B. enger oder Untergriff)</div>
+              <div class="ex-tip">3 Sek. kontrolliert strecken – nicht fallen lassen</div>
+            </div>
+            <div class="ex-alt"><strong>Variation:</strong> Kabelzug mit Untergriff (Supination) – aktiviert mehr Bizeps, gut abwechselnd</div>
+            <button class="ex-toggle-btn" onclick="toggleMore(this)">Mehr Info <span class="arrow">▾</span></button>
+            <div class="ex-more">
+              <p><strong>Variante zu Tag A:</strong> Heute andere Griffvariante oder Winkel wählen, damit die Muskeln aus verschiedenen Winkeln trainiert werden. Das vermeidet Einseitigkeit und verbessert den Gesamtaufbau.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- B3 -->
+        <div class="exercise-card" id="ex-b-3">
+          <div class="ex-img-wrap">
+            <span class="ex-num">3</span>
+          </div>
+          <div class="ex-body">
+            <div class="ex-top">
+              <div class="ex-title">Reverse Fly / Hinterer Schulteranteil</div>
+              <input type="checkbox" class="ex-checkbox" data-day="b" data-ex="3">
+            </div>
+            <div class="ex-badges">
+              <span class="badge badge-purple">Hintere Schulter</span>
+              <span class="badge badge-orange">Rhomboiden</span>
+              <span class="badge badge-machine">🏋️ Gerät #14 / #18 leicht</span>
+            </div>
+            <div class="ex-stats">
+              <div class="stat-box"><div class="stat-box-label">Sätze</div><div class="stat-box-val">3</div></div>
+              <div class="stat-box"><div class="stat-box-label">Wdh.</div><div class="stat-box-val">12–15</div></div>
+              <div class="stat-box"><div class="stat-box-label">Pause</div><div class="stat-box-val">60 s</div></div>
+              <div class="stat-box"><div class="stat-box-label">Tempo</div><div class="stat-box-val">2-1-2</div></div>
+            </div>
+            <div class="ex-tips">
+              <div class="ex-tip">Arme seitlich nach hinten führen – wie ein Vogel der die Flügel öffnet</div>
+              <div class="ex-tip">Schulterblätter zusammenziehen – 1 Sek. halten</div>
+              <div class="ex-tip">Leichtes Gewicht – hier zählt Form, nicht Last</div>
+            </div>
+            <div class="ex-alt"><strong>Ersatz:</strong> Facepull am Kabelzug auf Kopfhöhe – sehr schulterfreundlich</div>
+            <button class="ex-toggle-btn" onclick="toggleMore(this)">Mehr Info <span class="arrow">▾</span></button>
+            <div class="ex-more">
+              <p><strong>Schlüssel gegen Rundrücken &amp; Schulterprobleme.</strong> Der hintere Schulteranteil (posteriorer Deltoid) und die Außenrotatoren werden beim Tennis extrem wenig trainiert, aber stark gefordert. Reverse Fly korrigiert diese Dysbalance direkt.</p>
+              <p><strong>Gerät #18 Hinweis:</strong> Nur mit sehr leichtem Gewicht und ohne Ende-Rotation. Falls Schmerz: Gerät #14 in umgekehrter Griffweise nutzen oder Kabel auf Schulter­höhe verwenden.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- B4 -->
+        <div class="exercise-card" id="ex-b-4">
+          <div class="ex-img-wrap">
+            <span class="ex-num">4</span>
+          </div>
+          <div class="ex-body">
+            <div class="ex-top">
+              <div class="ex-title">Seitheben (leicht)</div>
+              <input type="checkbox" class="ex-checkbox" data-day="b" data-ex="4">
+            </div>
+            <div class="ex-badges">
+              <span class="badge badge-purple">Seitliche Schulter</span>
+              <span class="badge badge-machine">🏋️ Gerät #19</span>
+            </div>
+            <div class="ex-stats">
+              <div class="stat-box"><div class="stat-box-label">Sätze</div><div class="stat-box-val">2</div></div>
+              <div class="stat-box"><div class="stat-box-label">Wdh.</div><div class="stat-box-val">12–15</div></div>
+              <div class="stat-box"><div class="stat-box-label">Pause</div><div class="stat-box-val">60 s</div></div>
+              <div class="stat-box"><div class="stat-box-label">Tempo</div><div class="stat-box-val">2-1-2</div></div>
+            </div>
+            <div class="ex-tips">
+              <div class="ex-tip">Nur bis Schulterhöhe heben – NICHT über Kopf</div>
+              <div class="ex-tip">Ellbogen leicht gebeugt, geführte Bewegung</div>
+              <div class="ex-tip">Bei Schmerz: Bewegungsbereich verkleinern oder Übung pausieren</div>
+            </div>
+            <div class="ex-warning">Rechte Schulter: Nie über Schulterhöhe. Bei Schmerz sofort Gewicht reduzieren oder Amplitude verkleinern.</div>
+            <div class="ex-alt"><strong>Ersatz:</strong> Kabel-Seitheben – gleichmäßigerer Widerstand, sanfter für die Schulter</div>
+            <button class="ex-toggle-btn" onclick="toggleMore(this)">Mehr Info <span class="arrow">▾</span></button>
+            <div class="ex-more">
+              <p><strong>Warum nur 2 Sätze?</strong> Der seitliche Deltoid (mittlerer Schulteranteil) bekommt schon indirekt durch alle Zugübungen Arbeit. Seitheben isoliert ihn zusätzlich – aber bei Schulter­problemen sehr konservativ dosieren.</p>
+              <p><strong>„Schmerz-Check":</strong> Dumpfer Muskelkater = ok. Scharfer/stechender Schmerz im Gelenk = Übung für diese Session beenden und Therapeuten fragen.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- B5 -->
+        <div class="exercise-card" id="ex-b-5">
+          <div class="ex-img-wrap">
+            <span class="ex-num">5</span>
+          </div>
+          <div class="ex-body">
+            <div class="ex-top">
+              <div class="ex-title">Brustpresse (kontrolliert)</div>
+              <input type="checkbox" class="ex-checkbox" data-day="b" data-ex="5">
+            </div>
+            <div class="ex-badges">
+              <span class="badge badge-blue">Brust</span>
+              <span class="badge badge-purple">Trizeps</span>
+              <span class="badge badge-machine">🏋️ Gerät #16</span>
+            </div>
+            <div class="ex-stats">
+              <div class="stat-box"><div class="stat-box-label">Sätze</div><div class="stat-box-val">2</div></div>
+              <div class="stat-box"><div class="stat-box-label">Wdh.</div><div class="stat-box-val">12–15</div></div>
+              <div class="stat-box"><div class="stat-box-label">Pause</div><div class="stat-box-val">75 s</div></div>
+              <div class="stat-box"><div class="stat-box-label">Tempo</div><div class="stat-box-val">3-1-2</div></div>
+            </div>
+            <div class="ex-tips">
+              <div class="ex-tip">Kein volles Durchstrecken am Ende – leichte Spannung halten</div>
+              <div class="ex-tip">Schulterblätter während der ganzen Übung nach unten/hinten</div>
+              <div class="ex-tip">Atemrhythmus: Ausatmen beim Drücken, Einatmen beim Nachgeben</div>
+            </div>
+            <div class="ex-warning">Rechte Schulter: Griff und Höhe so einstellen, dass kein Schmerz entsteht. Lieber enger Griff als zu weit außen.</div>
+            <div class="ex-alt"><strong>Ersatz:</strong> Schrägbank-Kabeldrücken (leichter einstellbar für den Bewegungsbereich)</div>
+            <button class="ex-toggle-btn" onclick="toggleMore(this)">Mehr Info <span class="arrow">▾</span></button>
+            <div class="ex-more">
+              <p><strong>Gerät #16 vs #15:</strong> Möglicherweise etwas anderer Winkel – nutze das, das sich besser für deine rechte Schulter anfühlt. Die Übung bleibt dieselbe, aber der veränderte Winkel kann den Komfort erheblich verbessern.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- B6 -->
+        <div class="exercise-card" id="ex-b-6">
+          <div class="ex-img-wrap">
+            <span class="ex-num">6</span>
+          </div>
+          <div class="ex-body">
+            <div class="ex-top">
+              <div class="ex-title">Hüft- / Beinarbeit kontrolliert</div>
+              <input type="checkbox" class="ex-checkbox" data-day="b" data-ex="6">
+            </div>
+            <div class="ex-badges">
+              <span class="badge badge-red">Quadrizeps</span>
+              <span class="badge badge-green">Gesäß</span>
+              <span class="badge badge-machine">🏋️ Gerät #20 leicht</span>
+            </div>
+            <div class="ex-stats">
+              <div class="stat-box"><div class="stat-box-label">Sätze</div><div class="stat-box-val">2</div></div>
+              <div class="stat-box"><div class="stat-box-label">Wdh.</div><div class="stat-box-val">12–15</div></div>
+              <div class="stat-box"><div class="stat-box-label">Pause</div><div class="stat-box-val">75 s</div></div>
+              <div class="stat-box"><div class="stat-box-label">Tempo</div><div class="stat-box-val">3-1-3</div></div>
+            </div>
+            <div class="ex-tips">
+              <div class="ex-tip">NUR im schmerzfreien Teilbereich arbeiten – kein tiefes Beugen</div>
+              <div class="ex-tip">Sehr geringes Gewicht – Kontrolle vor Last</div>
+              <div class="ex-tip">3 Sek. nachgeben – das schützt Knie und Hüfte</div>
+            </div>
+            <div class="ex-warning">Hüftarthrose + rechtes Knie: Niemals tief beugen. Bewege dich nur in dem Bereich, der sich sicher und schmerzfrei anfühlt. Bei Schmerz: Gewicht raus, Amplitude kleiner.</div>
+            <div class="ex-alt"><strong>Ersatz:</strong> Glute Bridge mit mehr Wdh. oder kontrolliertes Step-up (niedrige Stufe)</div>
+            <button class="ex-toggle-btn" onclick="toggleMore(this)">Mehr Info <span class="arrow">▾</span></button>
+            <div class="ex-more">
+              <p><strong>Warum überhaupt Beinarbeit?</strong> „Beine komplett weglassen" ist bei Arthrose kontraproduktiv. Kontrollierte, schmerzfreie Bewegung produziert Gelenkflüssigkeit (Synovialflüssigkeit) und erhält die Knorpelernährung. Totale Schonung beschleunigt den Abbau.</p>
+              <p><strong>Gerät #20 Hinweis:</strong> Dieses Gerät ermöglicht Beinarbeit bei Arthrose nur wenn: (1) geringes Gewicht, (2) kein tiefer Beugungswinkel, (3) nach OK vom Therapeuten für diesen Bewegungsbereich. Sonst Glute Bridge bevorzugen.</p>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end exercises-grid tag-b -->
+
+      <!-- COOLDOWN B -->
+      <div class="block-card">
+        <div class="block-card-header">
+          <div class="block-icon-wrap cooldown-icon">❄️</div>
+          <div>
+            <div class="block-title">Cooldown – ca. 5 Minuten</div>
+            <div class="block-subtitle">Heute Fokus auf Hüfte und Schulter</div>
+          </div>
+        </div>
+        <table class="warmup-table">
+          <tr>
+            <td>Hüftbeuger-Dehnung (Ausfallschritt)</td>
+            <td>20–30 s</td>
+            <td>Hüftstrecke lösen nach Beinarbeit</td>
+          </tr>
+          <tr>
+            <td>Pigeon Pose (sanft, mit Unterstützung)</td>
+            <td>20–30 s</td>
+            <td>Außenrotation der Hüfte – sehr schonend bei Arthrose</td>
+          </tr>
+          <tr>
+            <td>Schulter-Querdehnung (Arm über Körper)</td>
+            <td>20–30 s je Seite</td>
+            <td>Hintere Schulter und Lats entspannen</td>
+          </tr>
+          <tr>
+            <td>Nacken-Seitneigung leicht</td>
+            <td>15–20 s je Seite</td>
+            <td>Trapez und Nacken entspannen</td>
+          </tr>
+        </table>
+      </div>
+
+    </div><!-- end day-section tag-b -->
+  </div>
+</section>
+
+<!-- ========================
+     KORREKTIVÜBUNGEN
+========================= -->
+<section id="korrektiv">
+  <div class="container">
+    <div class="section-title"><span class="icon">🛡️</span> Korrektivübungen &amp; Prävention</div>
+    <div class="divider"></div>
+    <p class="section-subtitle">Diese Übungen laufen zusätzlich – 2× pro Woche, 1–2 Sätze. Sie korrigieren die spezifischen Schwachstellen und schützen die gefährdeten Strukturen.</p>
+
+    <div class="corrective-grid">
+
+      <div class="corr-card">
+        <div class="corr-body">
+          <div class="badge badge-purple" style="margin-bottom:10px">Rechte Schulter</div>
+          <div class="corr-title">Außenrotation am Kabelzug</div>
+          <div class="corr-desc">Kabel auf Hüfthöhe, Ellbogen 90° angewinkelt – Unterarm nach außen rotieren. Stabilisiert die Rotatorenmanschette und beugt Tennis-Überlastung gezielt vor. Extrem wichtig als Ausgleich zum Aufschlag- und Vorhand-Muster.</div>
+          <div class="corr-freq">🔄 2× pro Woche · 2 × 15 Wdh./Seite · sehr leicht</div>
+        </div>
+      </div>
+
+      <div class="corr-card">
+        <div class="corr-body">
+          <div class="badge badge-orange" style="margin-bottom:10px">Schulter / Rücken</div>
+          <div class="corr-title">Facepull (Kabelzug Gesichtshöhe)</div>
+          <div class="corr-desc">Kabel auf Kopfhöhe, Seil-Griff – zu Ohren/Schläfen ziehen mit Außenrotation am Ende. Trainiert hintere Schulter und oberen Trapez – kombiniert Ziehen und Außenrotation in einer Bewegung. Ideal als Warm-up und Korrektiv.</div>
+          <div class="corr-freq">🔄 2× pro Woche · 2 × 15 Wdh. · leicht</div>
+        </div>
+      </div>
+
+      <div class="corr-card">
+        <div class="corr-body">
+          <div class="badge badge-blue" style="margin-bottom:10px">Haltung / BWS</div>
+          <div class="corr-title">BWS-Mobilisation (Schaumrolle / Wand)</div>
+          <div class="corr-desc">Brustwirbelsäule (mittlerer Rücken) auf Schaumrolle mobilisieren oder im Stand Hände hinter Kopf – Öffnen nach hinten. Mehr Beweglichkeit in der BWS bedeutet weniger Kompensation durch LWS und Schulter – entlastet beide Problemzonen gleichzeitig.</div>
+          <div class="corr-freq">🔄 täglich möglich · 1–2 Min pro Einheit</div>
+        </div>
+      </div>
+
+      <div class="corr-card">
+        <div class="corr-body">
+          <div class="badge badge-red" style="margin-bottom:10px">Hüftarthrose</div>
+          <div class="corr-title">Hüftkreisen / Beinpendel</div>
+          <div class="corr-desc">Kontrolliertes Kreisen und Pendeln des Beins in schmerzfreiem Bereich. Arthrose braucht Bewegung als Schmierstoff – die Synovialflüssigkeit wird durch sanfte Bewegung produziert. Totale Schonung ist kontraproduktiv.</div>
+          <div class="corr-freq">🔄 täglich · 1–2 Min pro Bein · ohne Schmerz</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- PREVENTION TABLE -->
+    <h3 style="margin: 48px 0 20px; font-size: 1.2rem; font-weight: 700;">Was vermeiden – Was stattdessen</h3>
+    <div style="overflow-x:auto">
+      <table class="prev-table">
+        <thead>
+          <tr>
+            <th>Problemzone</th>
+            <th class="avoid">❌ Vermeiden</th>
+            <th class="instead">✅ Stattdessen</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Bandscheibe (LWS)</td>
+            <td class="avoid">Schwere Bauchmaschine (#20 schwer), belastete Rotation (#18 schwer), Hohlkreuz beim Latzug, Gewicht mit Schwung</td>
+            <td class="instead">Pallof Press, Bird-Dog, Dead-Bug, neutrale Wirbelsäule, leichter Rückenstrecker isometrisch</td>
+          </tr>
+          <tr>
+            <td>Hüftarthrose</td>
+            <td class="avoid">Tiefe belastete Beugung, einseitige Stoßbelastung, Beine komplett weglassen</td>
+            <td class="instead">Kontrollierte Teilbereiche, Glute Bridge, schmerzfreie ROM, Mobilisation vor dem Training</td>
+          </tr>
+          <tr>
+            <td>Rechte Schulter</td>
+            <td class="avoid">Überkopfdrücken, Brustpresse mit Ellbogen weit hinter dem Körper, schweres Seitheben</td>
+            <td class="instead">Pulling-Übungen überwiegen, Außenrotation am Kabel, leichtes Seitheben nur bis Schulterhöhe</td>
+          </tr>
+          <tr>
+            <td>Rechtes Knie</td>
+            <td class="avoid">Tiefe Kniebeuge/Beinpresse, Beinstrecker mit vollem Lockout</td>
+            <td class="instead">Teilbereich, hohe Wdh./wenig Gewicht, hüftdominante Übungen (Glute Bridge)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ========================
+     PROGRESSION
+========================= -->
+<section id="progression" style="background:var(--bg2); border-top:1px solid var(--border); border-bottom:1px solid var(--border)">
+  <div class="container">
+    <div class="section-title"><span class="icon">📈</span> Progressionsplan</div>
+    <div class="divider"></div>
+    <p class="section-subtitle">Doppel-Progression: erst Wiederholungen steigern, dann Gewicht erhöhen. Gelenkschonend und ideal für den Einstieg.</p>
+
+    <div class="progression-grid">
+      <div class="prog-card">
+        <div class="prog-phase" style="color:var(--warning)">Phase 1</div>
+        <div class="prog-weeks">Wo 1–2</div>
+        <div class="prog-title">Technik lernen</div>
+        <div class="prog-desc">2 Sätze, leichtes Gewicht. Fokus auf Tempo, Haltung und saubere Ausführung. Kein Gewichtsdruck.</div>
+      </div>
+      <div class="prog-card">
+        <div class="prog-phase" style="color:var(--accent)">Phase 2</div>
+        <div class="prog-weeks">Wo 3–4</div>
+        <div class="prog-title">Volumen aufbauen</div>
+        <div class="prog-desc">3 Sätze einführen. Oberes Wiederholungsende anpeilen (z.B. 15). Gewicht gleich lassen bis alles sauber.</div>
+      </div>
+      <div class="prog-card">
+        <div class="prog-phase" style="color:var(--red)">Phase 3</div>
+        <div class="prog-weeks">Wo 5–6</div>
+        <div class="prog-title">Last erhöhen</div>
+        <div class="prog-desc">Wenn 3×15 sauber: kleinste Gewichtsstufe rauf. Wdh. fällt auf ~12 – dann wieder hocharbeiten.</div>
+      </div>
+      <div class="prog-card">
+        <div class="prog-phase" style="color:var(--green)">Phase 4</div>
+        <div class="prog-weeks">Wo 7–8</div>
+        <div class="prog-title">Festigen</div>
+        <div class="prog-desc">Neues Niveau stabilisieren. Nach Therapeuten-OK: #18/#20 vorsichtig einbauen. Neue Basis definieren.</div>
+      </div>
+    </div>
+
+    <div style="overflow-x:auto;margin-bottom:28px">
+      <table class="prog-table">
+        <thead>
+          <tr>
+            <th style="text-align:left">Übung</th>
+            <th>Wo 1–2</th>
+            <th>Wo 3–4</th>
+            <th>Wo 5–6</th>
+            <th>Wo 7–8</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Pallof Press</td>
+            <td><span class="prog-dot dot-tech">2×10</span></td>
+            <td><span class="prog-dot dot-build">2×12</span></td>
+            <td><span class="prog-dot dot-load">2×12 +Gew</span></td>
+            <td><span class="prog-dot dot-solid">3×12</span></td>
+          </tr>
+          <tr>
+            <td>Rudern sitzend</td>
+            <td><span class="prog-dot dot-tech">2×12</span></td>
+            <td><span class="prog-dot dot-build">3×15</span></td>
+            <td><span class="prog-dot dot-load">3×12 +Gew</span></td>
+            <td><span class="prog-dot dot-solid">3×15</span></td>
+          </tr>
+          <tr>
+            <td>Latzug / Klimmzug</td>
+            <td><span class="prog-dot dot-tech">2×10</span></td>
+            <td><span class="prog-dot dot-build">3×12</span></td>
+            <td><span class="prog-dot dot-load">3×12 +Gew</span></td>
+            <td><span class="prog-dot dot-solid">3×12</span></td>
+          </tr>
+          <tr>
+            <td>Brustpresse</td>
+            <td><span class="prog-dot dot-tech">2×12</span></td>
+            <td><span class="prog-dot dot-build">2×15</span></td>
+            <td><span class="prog-dot dot-load">2×12 +Gew</span></td>
+            <td><span class="prog-dot dot-solid">3×12</span></td>
+          </tr>
+          <tr>
+            <td>Glute Bridge</td>
+            <td><span class="prog-dot dot-tech">2×12</span></td>
+            <td><span class="prog-dot dot-build">2×15</span></td>
+            <td><span class="prog-dot dot-load">2×15 +Platte</span></td>
+            <td><span class="prog-dot dot-solid">3×15</span></td>
+          </tr>
+          <tr>
+            <td>Bird-Dog / Dead-Bug</td>
+            <td><span class="prog-dot dot-tech">2×8/S</span></td>
+            <td><span class="prog-dot dot-build">2×10/S</span></td>
+            <td><span class="prog-dot dot-load">2×12/S</span></td>
+            <td><span class="prog-dot dot-solid">3×10/S</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="faustregel">
+      <strong>Faustregel:</strong> Erst Gewicht erhöhen, wenn du alle Sätze am <strong>oberen Wiederholungsende sauber und schmerzfrei</strong> schaffst. Bei Bandscheibe und Arthrose gilt: <strong>Konstanz schlägt Tempo</strong>. Langsam gesteigert bedeutet langfristig mehr Fortschritt – und keine Rückschläge durch Verletzungen.
+    </div>
+  </div>
+</section>
+
+<!-- ========================
+     DEFIZITE
+========================= -->
+<section id="defizite">
+  <div class="container">
+    <div class="section-title"><span class="icon">🎯</span> Gezielte Korrektur deiner Defizite</div>
+    <div class="divider"></div>
+    <p class="section-subtitle">Tennis und frühere Sportarten erzeugen typische Einseitigkeiten. Dieser Plan adressiert sie direkt.</p>
+
+    <div class="deficit-grid">
+      <div class="deficit-card">
+        <div class="deficit-icon">🪨</div>
+        <div>
+          <div class="deficit-label">Defizit #1</div>
+          <div class="deficit-title">Schwache Rumpfstabilität</div>
+          <div class="deficit-desc">Korrektiv: Pallof Press, Dead-Bug, Bird-Dog – jeweils Übung 1 in Tag A &amp; B. Diese „Anti-Bewegungs"-Übungen sind sicherer als Sit-ups und effektiver bei Bandscheibenproblemen.</div>
+        </div>
+      </div>
+      <div class="deficit-card">
+        <div class="deficit-icon">🤸</div>
+        <div>
+          <div class="deficit-label">Defizit #2</div>
+          <div class="deficit-title">Eingeschränkte Beweglichkeit</div>
+          <div class="deficit-desc">Korrektiv: BWS- &amp; Hüftmobilisation im Warm-up + Cooldown-Dehnen jede Einheit. Mobilität ermöglicht korrekte Technik und entlastet passive Strukturen.</div>
+        </div>
+      </div>
+      <div class="deficit-card">
+        <div class="deficit-icon">⚖️</div>
+        <div>
+          <div class="deficit-label">Defizit #3</div>
+          <div class="deficit-title">Muskuläre Dysbalancen (Tennis)</div>
+          <div class="deficit-desc">Tennis erzeugt dominante Brust/Vorderseite durch einseitigen Aufschlag. Korrektiv: 2:1 Ziehen zu Drücken, Reverse Fly, Außenrotation. Plan hat bewusst mehr Rücken als Brust.</div>
+        </div>
+      </div>
+      <div class="deficit-card">
+        <div class="deficit-icon">🧍</div>
+        <div>
+          <div class="deficit-label">Defizit #4</div>
+          <div class="deficit-title">Schlechte Haltung (Rundrücken)</div>
+          <div class="deficit-desc">Korrektiv: Rudern, Latzug, Reverse Fly, hinterer Schulteranteil in Tag A &amp; B. Der mittlere und obere Rücken zieht die Schultern zurück – macht Rückentraining zum besten Haltungs-Training.</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:36px;padding:28px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);border-left:4px solid var(--accent);">
+      <h3 style="font-size:1.05rem;font-weight:700;margin-bottom:12px">Warum dieser Fokus?</h3>
+      <p style="color:var(--text-light);font-size:0.88rem;line-height:1.8">
+        Tennis (und früher Football/Fußball) erzeugt typische Einseitigkeiten und eine nach vorn gezogene Schulter-/Brustpartie.
+        Indem wir <strong style="color:var(--text)">2:1 zugunsten der Rückenmuskulatur</strong> trainieren und den Rumpf an die erste Stelle setzen,
+        korrigieren wir Haltung und Dysbalancen und schützen gleichzeitig die Bandscheibe – <strong style="color:var(--accent)">das eine bedingt das andere</strong>.
+        Ein starker, stabiler Rumpf ist die Basis für alles: sicheres Heben, schmerzfreies Tennis, und langfristige Gesundheit.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ========================
+     FOOTER
+========================= -->
+<footer id="footer">
+  <div class="footer-logo">💪 FitPlan</div>
+  <p>Dein personalisierter Trainingsplan – 2× pro Woche Ganzkörper</p>
+  <p style="font-size:0.78rem">Erstellt: Juni 2025 · Ziel: Kraft &amp; Haltung · Level: Einsteiger/Aufbau</p>
+  <div class="disclaimer">
+    ⚠️ <strong>Medizinischer Hinweis:</strong> Dieser Plan wurde mit KI-Unterstützung erstellt und ersetzt keine ärztliche oder therapeutische Beratung. Bei Schmerzen, Unsicherheiten oder Verschlechterungen bitte sofort den Therapeuten oder Arzt konsultieren. Alle Übungen auf eigene Verantwortung.
+  </div>
+</footer>
+
+<!-- Scroll-to-Top -->
+<button id="scrolltop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Nach oben">↑</button>
+
+<!-- ========================
+     JAVASCRIPT
+========================= -->
+<script>
+// =============================
+// THEME TOGGLE
+// =============================
+const themeBtn = document.getElementById('themeToggle');
+const html = document.documentElement;
+
+function applyTheme(theme) {
+  html.setAttribute('data-theme', theme);
+  themeBtn.textContent = theme === 'dark' ? '🌙' : '☀️';
+  localStorage.setItem('fp-theme', theme);
+}
+
+themeBtn.addEventListener('click', () => {
+  const current = html.getAttribute('data-theme');
+  applyTheme(current === 'dark' ? 'light' : 'dark');
+});
+
+// Load saved theme
+const savedTheme = localStorage.getItem('fp-theme') || 'dark';
+applyTheme(savedTheme);
+
+// =============================
+// CHECKBOX & PROGRESS SYSTEM
+// =============================
+const TOTAL = { a: 6, b: 6 };
+
+function getKey(day, ex) {
+  return `fp-check-${day}-${ex}`;
+}
+
+function loadCheckboxes() {
+  document.querySelectorAll('.ex-checkbox').forEach(cb => {
+    const day = cb.dataset.day;
+    const ex  = cb.dataset.ex;
+    const saved = localStorage.getItem(getKey(day, ex));
+    if (saved === 'true') {
+      cb.checked = true;
+      cb.closest('.exercise-card').classList.add('checked');
+    }
+    cb.addEventListener('change', () => updateProgress(day));
+  });
+  updateProgress('a');
+  updateProgress('b');
+}
+
+function updateProgress(day) {
+  const checks = document.querySelectorAll(`.ex-checkbox[data-day="${day}"]`);
+  let done = 0;
+  checks.forEach(cb => {
+    const card = cb.closest('.exercise-card');
+    if (cb.checked) {
+      done++;
+      card.classList.add('checked');
+      localStorage.setItem(getKey(day, cb.dataset.ex), 'true');
+    } else {
+      card.classList.remove('checked');
+      localStorage.setItem(getKey(day, cb.dataset.ex), 'false');
+    }
+  });
+  const total = TOTAL[day];
+  const pct = total > 0 ? (done / total) * 100 : 0;
+  const bar   = document.getElementById(`progress-${day}-bar`);
+  const label = document.getElementById(`progress-${day}-label`);
+  if (bar)   bar.style.width = pct + '%';
+  if (label) label.textContent = `${done} / ${total} erledigt`;
+}
+
+function resetDay(day) {
+  if (!confirm(`Tag ${day.toUpperCase()} zurücksetzen? Alle Häkchen werden entfernt.`)) return;
+  document.querySelectorAll(`.ex-checkbox[data-day="${day}"]`).forEach(cb => {
+    cb.checked = false;
+    localStorage.setItem(getKey(day, cb.dataset.ex), 'false');
+    cb.closest('.exercise-card').classList.remove('checked');
+  });
+  updateProgress(day);
+}
+
+// =============================
+// TOGGLE MORE INFO
+// =============================
+function toggleMore(btn) {
+  const more = btn.nextElementSibling;
+  const isOpen = more.classList.contains('visible');
+  more.classList.toggle('visible', !isOpen);
+  btn.classList.toggle('open', !isOpen);
+  btn.innerHTML = isOpen
+    ? 'Mehr Info <span class="arrow">▾</span>'
+    : 'Weniger <span class="arrow">▾</span>';
+}
+
+// =============================
+// SCROLL TO TOP BUTTON
+// =============================
+const scrollTopBtn = document.getElementById('scrolltop');
+window.addEventListener('scroll', () => {
+  scrollTopBtn.classList.toggle('visible', window.scrollY > 400);
+}, { passive: true });
+
+// =============================
+// ACTIVE NAV HIGHLIGHTING
+// =============================
+const sections = document.querySelectorAll('section[id], div[id]');
+const navLinks = document.querySelectorAll('.nav-links a');
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      navLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id);
+      });
+    }
+  });
+}, { threshold: 0.25, rootMargin: '-60px 0px -40% 0px' });
+
+document.querySelectorAll('section[id]').forEach(s => observer.observe(s));
+
+// =============================
+// INIT
+// =============================
+document.addEventListener('DOMContentLoaded', () => {
+  loadCheckboxes();
+});
+loadCheckboxes();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js');
+  });
+}
+</script>
+</body>
+</html>
